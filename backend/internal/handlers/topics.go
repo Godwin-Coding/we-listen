@@ -7,7 +7,8 @@ import (
 	"github.com/Godwin-Coding/we-listen/backend/internal/models"
 )
 
-func (h *Handler) ListTopics(w http.ResponseWriter, r *http.Request) {
+// GET /api/topics
+func (h *Handler) ListTopicsHandler(w http.ResponseWriter, r *http.Request) {
 	rows, err := h.DB.Query(r.Context(), "SELECT id, title FROM topics ORDER BY id") //Query for many rows, QueryRow for one row
 	if err != nil {
 		log.Println("failed to query topics: ", err)

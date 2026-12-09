@@ -31,12 +31,20 @@ func main() {
 
 	defer pool.Close()
 
-	h := handlers.New(pool)
+	jwtSecret := []byte(os.Getenv("JWT_SECRET")) // convert jwt from string to bytes
+	if len(jwtSecret) == 0 {
+		log.Fatal("failed to retrieve jwt")
+	}
+	h := handlers.New(pool, jwtSecret)
 
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
-	r.Get("/api/health", h.Health)
-	r.Get("/api/topics", h.ListTopics)
+	
+	r.Get("/api/health", h.HealthHandler)
+	r.Get("/api/topics", h.ListTopicsHandler)
+
+	r.Post("/api/auth/register", h.RegisterHandler)
+	r.Post("/api/auth/login", h.LoginHandler)
 
 	log.Print("listening on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", r))
