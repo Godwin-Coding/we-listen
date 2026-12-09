@@ -26,7 +26,7 @@ func main() {
 
 	pool, err := db.Connect(context.Background(), dbURL) //connect returns a pool pointer and error (if any, else nil)
 	if err != nil {
-		log.Fatal("failed to connect to database")
+		log.Fatal("failed to connect to database: ", err)
 	}
 
 	defer pool.Close()

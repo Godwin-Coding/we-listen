@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(30) NOT NULL UNIQUE,
     password_hash VARCHAR(60) NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    is_admin BOOLEAN DEFAULT false
+    is_admin BOOLEAN DEFAULT NOT NULL false
 );
 
 CREATE TABLE IF NOT EXISTS topics (

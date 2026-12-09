@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log"
 	"net/http"
 
 	"github.com/Godwin-Coding/we-listen/backend/internal/models"
@@ -9,6 +10,7 @@ import (
 func (h *Handler) ListTopics(w http.ResponseWriter, r *http.Request) {
 	rows, err := h.DB.Query(r.Context(), "SELECT id, title FROM topics ORDER BY id") //Query for many rows, QueryRow for one row
 	if err != nil {
+		log.Println("failed to query topics: ", err)
 		writeError(w, http.StatusInternalServerError, "internal server error")
 		return
 	}
@@ -24,7 +26,8 @@ func (h *Handler) ListTopics(w http.ResponseWriter, r *http.Request) {
 		var t models.Topic
 		err := rows.Scan(&t.ID, &t.Title) // writes the row values into t directly, possible due to &
 
-		if err != nil { // cannot write into t properly, possible column mismatch
+		if err != nil { // cannot write into t properly, possible column mismatch\
+			log.Println("failed to scan topic: ", err)
 			writeError(w, http.StatusInternalServerError, "internal server error")
 			return
 		}
@@ -33,6 +36,7 @@ func (h *Handler) ListTopics(w http.ResponseWriter, r *http.Request) {
 
 	err = rows.Err()
 	if err != nil { //error with connection to db halfway, need to account for this separately as db error during for loop is as if the for loop iterated through all the rows
+		log.Println("failed to iterate through topics, possible db connection error: ", err)
 		writeError(w, http.StatusInternalServerError, "internal server error")
 		return
 	}
