@@ -95,7 +95,7 @@ func (h *Handler) RegisterHandler(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, user)
 }
 
-
+// POST /api/auth/login
 func (h *Handler) LoginHandler(w http.ResponseWriter, r *http.Request) {
 	// checking the req is a valid json and saving the credentials into c
 	var c credentials
@@ -144,4 +144,37 @@ func (h *Handler) LoginHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, map[string]any{"token": token, "user": user})
+}
+
+// GET /api/auth/me: returns the logged-in user.
+func (h *Handler) MeHandler(w http.ResponseWriter, r *http.Request) {
+	// checks that the user ID is valid 
+	id, ok := userIDFrom(r)
+	if !ok {
+		log.Println("error @ MeHandler : userIDForm method returns 'false' for variable: ok ")
+		writeError(w, http.StatusUnauthorized, "missing or invalid token")
+		return
+	}
+
+
+	var user models.User
+	// all security checks passed, find the user in the db and save it into 'user'
+	err := h.DB.QueryRow(r.Context(),
+		`SELECT id, username, created_at, is_admin FROM users WHERE id = $1`,
+	id).Scan(&user.ID, &user.Username, &user.CreatedAt, &user.IsAdmin)
+
+	// valid token but user doesn't exist in db (maybe deleted)
+	if errors.Is(err, pgx.ErrNoRows) {
+		writeError(w, http.StatusUnauthorized, "user no longer exists")
+		return
+	} 
+
+	// other errors, likely internal server error
+	if err != nil {
+		log.Println("error @ MeHandler : QueryRow returns an error that is not a ErrNoRows error", err)
+		writeError(w, http.StatusInternalServerError, "internal server error")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, user)
 }

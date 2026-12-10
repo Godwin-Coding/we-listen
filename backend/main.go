@@ -40,11 +40,20 @@ func main() {
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
 	
+	//public routes
 	r.Get("/api/health", h.HealthHandler)
 	r.Get("/api/topics", h.ListTopicsHandler)
 
 	r.Post("/api/auth/register", h.RegisterHandler)
 	r.Post("/api/auth/login", h.LoginHandler)
+
+
+	//routes requiring authentication
+	r.Group(func(r chi.Router) {
+		r.Use(h.RequireAuth) // wrap all handers below in RequireAuth
+		
+		r.Get("/api/auth/me", h.MeHandler)
+	})
 
 	log.Print("listening on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", r))
